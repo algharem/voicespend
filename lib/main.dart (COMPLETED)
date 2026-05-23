@@ -1,0 +1,151 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'core/constants/app_constants.dart';
+import 'core/navigation/app_router.dart';
+import 'core/services/notification_service.dart';
+import 'core/theme/app_theme.dart';
+import 'core/utils/app_logger.dart';
+import 'data/local/hive_boxes.dart';
+import 'data/models/category_model.dart';
+import 'data/models/expense_model.dart';
+import 'data/models/family_member_model.dart';
+import 'data/models/settings_model.dart';
+import 'features/voice_input/presentation/pages/voice_input_page.dart';
+import 'shared/providers/locale_provider.dart';
+import 'shared/providers/theme_provider.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  AppLogger.i('Starting VoiceSpend...');
+  
+  await Hive.initFlutter();
+  _registerAdapters();
+  await _openBoxes();
+  await _initializeDefaults();
+  
+  await NotificationService().initialize();
+  
+  runApp(const ProviderScope(child: VoiceSpendApp()));
+}
+
+void _registerAdapters() {
+  Hive.registerAdapter(ExpenseModelAdapter());
+  Hive.registerAdapter(CategoryModelAdapter());
+  Hive.registerAdapter(FamilyMemberModelAdapter());
+  Hive.registerAdapter(SettingsModelAdapter());
+  Hive.registerAdapter(TransactionTypeAdapter());
+}
+
+Future<void> _openBoxes() async {
+  await Hive.openBox<ExpenseModel>(HiveBoxes.expenses);
+  await Hive.openBox<CategoryModel>(HiveBoxes.categories);
+  await Hive.openBox<FamilyMemberModel>(HiveBoxes.familyMembers);
+  await Hive.openBox<SettingsModel>(HiveBoxes.settings);
+  await Hive.openBox(HiveBoxes.syncQueue);
+  await Hive.openBox(HiveBoxes.voiceLogs);
+}
+
+Future<void> _initializeDefaults() async {
+  final categoryBox = Hive.box<CategoryModel>(HiveBoxes.categories);
+  if (categoryBox.isEmpty) {
+    final defaults = CategoryConstants.getDefaultCategoriesList();
+    for (final data in defaults) {
+      final model = CategoryModel.fromDefault(data);
+      await categoryBox.put(model.id, model);
+    }
+  }
+}
+
+class VoiceSpendApp extends ConsumerWidget {
+  const VoiceSpendApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themeMode = ref.watch(themeProvider);
+    final locale = ref.watch(localeProvider);
+
+    return MaterialApp.router(
+      title: AppConstants.appName,
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: themeMode,
+      locale: locale,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en'),
+        Locale('ar'),
+      ],
+      routerConfig: appRouter,
+    );
+  }
+}
+
+class MainNavigationScreen extends StatefulWidget {
+  final Widget child;
+
+  const MainNavigationScreen({super.key, required this.child});
+
+  @override
+  State<MainNavigationScreen> createState() => _MainNavigationScreenState();
+}
+
+class _MainNavigationScreenState extends State<MainNavigationScreen> {
+  int _currentIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: widget.child,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+        onDestinationSelected: (index) {
+          setState(() => _currentIndex = index);
+          switch (index) {
+            case 0:
+              context.go('/');
+              break;
+            case 1:
+              context.go('/expenses');
+              break;
+            case 2:
+              context.go('/analytics');
+              break;
+            case 3:
+              context.go('/settings');
+              break;
+          }
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Expenses',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.analytics_outlined),
+            selectedIcon: Icon(Icons.analytics),
+            label: 'Analytics',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings),
+            label: 'Settings',
+          ),
+        ],
+      ),
+    );
+  }
+}

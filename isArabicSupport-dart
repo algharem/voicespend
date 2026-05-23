@@ -1,0 +1,77 @@
+//   Future<bool> isArabicSupported() async {
+//     try {
+//       final locales = await _speech.locales();
+
+//       AppLogger.d('Available locales count: ${locales.length}');
+
+//       for (final locale in locales) {
+//         AppLogger.d(
+//           'Locale: ${locale.localeId} | Name: ${locale.name}',
+//         );
+//       }
+
+//       final hasArabic = locales.any(
+//         (locale) =>
+//             locale.localeId.toLowerCase().startsWith('ar') ||
+//             locale.localeId.toLowerCase().contains('ar_') ||
+//             locale.name.toLowerCase().contains('arabic'),
+//       );
+//       final arabclocale = await getBestArabicLocale();
+//       AppLogger.d('getBestArabicLocale : $arabclocale');
+//       print('=== =========isArabicSupported==============');
+//       isArabicSupported();
+//       print('=== ========_checkAvailableLocales===============');
+//       _checkAvailableLocales();
+//       print('=== ========getBestArabicLocale===============');
+//       getBestArabicLocale();
+//       print('=== =======================');
+
+//       AppLogger.d('Arabic supported: $hasArabic');
+
+//       return hasArabic;
+//     } catch (e) {
+//       AppLogger.e('Error checking Arabic support: $e');
+//       return false;
+//     }
+//   }
+
+//   Future<String> getBestArabicLocale() async {
+//     final locales = await _speech.locales();
+
+//     for (final locale in locales) {
+//       final id = locale.localeId.toLowerCase();
+
+//       if (id.startsWith('ar')) {
+//         AppLogger.d('Using Arabic locale: ${locale.localeId}');
+//         return locale.localeId;
+//       }
+//     }
+
+//     return 'en_US';
+//   }
+
+//   Future<void> _checkAvailableLocales() async {
+//     final locales = await _speech.locales();
+//     print('=== AVAILABLE LOCALES ===');
+//     for (final locale in locales) {
+//       print('${locale.localeId}: ${locale.name}');
+//     }
+//     // Look for any Arabic locale like: ar_SA, ar_EG, ar_AE, etc.
+//   }
+
+//   Future<bool> isArabicSupported2() async {
+// //     var locales = await speech.locales();
+// // // Locate the Arabic locale ID
+// // var arabicLocale = locales.firstWhere((locale) => locale.localeId.contains('ar'));
+
+//     final locales = await _speech.locales();
+//     var arabicLocale =
+//         locales.firstWhere((locale) => locale.localeId.contains('ar'));
+//     print('--------------------------------- ${locales}');
+//     print('--------------------------------- ${arabicLocale}');
+//     return locales.any((locale) =>
+//         locale.localeId.startsWith('ar') ||
+//         locale.localeId.contains('ar_') ||
+//         locale.name.toLowerCase().contains('arabic'));
+//   }
+

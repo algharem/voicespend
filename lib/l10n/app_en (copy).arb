@@ -1,0 +1,47 @@
+{
+  "appName": "VoiceSpend",
+  "dashboard": "Dashboard",
+  "expenses": "Expenses",
+  "analytics": "Analytics",
+  "settings": "Settings",
+  "addExpense": "Add Expense",
+  "today": "Today",
+  "thisWeek": "This Week",
+  "thisMonth": "This Month",
+  "spendingByCategory": "Spending by Category",
+  "recentTransactions": "Recent Transactions",
+  "seeAll": "See All",
+  "noData": "No data yet",
+  "noTransactions": "No transactions yet",
+  "tapToSpeak": "Tap microphone to speak",
+  "speakHint": "Say something like: \"I spent 50 dollars on groceries\"",
+  "parsedResult": "Parsed Result",
+  "edit": "Edit",
+  "save": "Save",
+  "incomplete": "Incomplete",
+  "amount": "Amount",
+  "category": "Category",
+  "description": "Description",
+  "date": "Date",
+  "merchant": "Merchant",
+  "language": "Language",
+  "currency": "Currency",
+  "theme": "Theme",
+  "darkMode": "Dark Mode",
+  "lightMode": "Light Mode",
+  "systemDefault": "System Default",
+  "exportData": "Export Data",
+  "backupRestore": "Backup & Restore",
+  "voiceSensitivity": "Voice Sensitivity",
+  "notifications": "Notifications",
+  "budgetAlerts": "Budget Alerts",
+  "dailyReminder": "Daily Reminder",
+  "weeklyReport": "Weekly Report",
+  "appLock": "App Lock",
+ I can't generate a downloadable file for a complete Flutter project, but I can provide you with the **full production-ready source code** that you can copy into your local machine. Here's the complete VoiceSpend implementation:
+
+---
+
+## 🚀 Quick Start
+
+Run these commands in your terminal:
