@@ -66,7 +66,7 @@ class AnalyticsPage extends ConsumerWidget {
             Expanded(
               child: _OverviewCard(
                 title: 'This Month',
-                value: CurrencyUtils.formatCompact(data.totalMonthly, 'YER'),
+                value: CurrencyUtils.formatCompact(data.totalMonthly, 'USD'),
                 icon: Icons.calendar_month,
                 color: theme.colorScheme.primary,
               ),
@@ -75,7 +75,7 @@ class AnalyticsPage extends ConsumerWidget {
             Expanded(
               child: _OverviewCard(
                 title: 'This Week',
-                value: CurrencyUtils.formatCompact(data.totalWeekly, 'YER'),
+                value: CurrencyUtils.formatCompact(data.totalWeekly, 'USD'),
                 icon: Icons.calendar_view_week,
                 color: theme.colorScheme.secondary,
               ),
@@ -97,7 +97,7 @@ class AnalyticsPage extends ConsumerWidget {
             Expanded(
               child: _OverviewCard(
                 title: 'Daily Avg',
-                value: CurrencyUtils.formatCompact(data.averageDaily, 'YER'),
+                value: CurrencyUtils.formatCompact(data.averageDaily, 'USD'),
                 icon: Icons.trending_up,
                 color: Colors.orange,
               ),

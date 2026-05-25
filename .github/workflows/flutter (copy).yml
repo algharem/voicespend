@@ -1,0 +1,52 @@
+name: Flutter Android Build
+
+on:
+  push:
+    branches:
+    - main
+
+  pull_request:
+    branches:
+    - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    # Checkout repository
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    # Install Flutter
+    - name: Setup Flutter
+      uses: subosito/flutter-action@v2
+      with:
+        flutter-version: '3.27.1' #'3.24.0'
+
+    # Show Flutter version
+    - name: Flutter version
+      run: flutter --version
+
+    # Install dependencies
+    - name: Install dependencies
+      run: flutter pub get
+
+    # Analyze project
+    - name: Analyze project
+      run: flutter analyze
+
+    # Run tests
+    - name: Run tests
+      run: flutter test
+
+    # Build APK
+    - name: Build APK
+      run: flutter build apk --release
+
+    # Upload APK artifact
+    - name: Upload APK
+      uses: actions/upload-artifact@v4
+      with:
+        name: voicespend-apk
+        path: build/app/outputs/flutter-apk/app-release.apk

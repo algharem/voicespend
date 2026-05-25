@@ -1,31 +1,26 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
 import 'package:hive/hive.dart';
 import '../../core/constants/app_constants.dart';
 import '../../data/models/expense_model.dart';
 import '../../data/models/category_model.dart';
+import '../../data/models/settings_model.dart';
 import '../../data/local/hive_boxes.dart';
 
 class MockDataService {
   static final Random _random = Random();
-  static const String _mockDataKey = 'mock_data_seeded';
 
   static Future<void> seedMockDataIfNeeded() async {
-    debugPrint(
-        '=========================== seedMockDataIfNeeded ====================');
-
     try {
-      // final settingsBox = Hive.box('settings');
       final expensesBox = Hive.box<ExpenseModel>(HiveBoxes.expenses);
 
-      // Check if mock data already seeded
-      // final isSeeded = settingsBox.get(_mockDataKey, defaultValue: false);
-
-      // if (isSeeded) {
-      //   print('[v0] Mock data already seeded');
-      //   return;
-      // }
+      // Check if mock data already seeded by checking if expenses exist
+      if (expensesBox.isNotEmpty) {
+        expensesBox.clear(); // clear
+        // print(
+        //     '[v0] Mock data already seeded (${expensesBox.length} expenses exist)');
+        // return;
+      }
 
       print('[v0] Seeding mock data...');
 
@@ -33,11 +28,11 @@ class MockDataService {
       final now = DateTime.now();
       final expenses = <ExpenseModel>[];
 
-      for (int i = 90; i >= 0; i--) {
+      for (int i = 2; i >= 0; i--) {
         final date = now.subtract(Duration(days: i));
 
         // 3-10 transactions per day
-        final transactionsPerDay = _random.nextInt(8) + 3;
+        final transactionsPerDay = _random.nextInt(2) + 3;
 
         for (int j = 0; j < transactionsPerDay; j++) {
           final expense = _generateRandomExpense(date);
@@ -50,9 +45,6 @@ class MockDataService {
         await expensesBox.put(expense.id, expense);
       }
 
-      // Mark as seeded
-      // await settingsBox.put(_mockDataKey, false);
-
       print(
           '[v0] Mock data seeded successfully: ${expenses.length} expenses added');
     } catch (e) {
@@ -61,8 +53,6 @@ class MockDataService {
   }
 
   static ExpenseModel _generateRandomExpense(DateTime date) {
-    // debugPrint(
-    // '===========================_generateRandomExpense====================');
     final categories = [
       'الطعام',
       'المواصلات',
@@ -135,12 +125,8 @@ class MockDataService {
 
   static Future<void> clearMockData() async {
     try {
-      final settingsBox = Hive.box('settings');
       final expensesBox = Hive.box<ExpenseModel>(HiveBoxes.expenses);
-
       await expensesBox.clear();
-      await settingsBox.delete(_mockDataKey);
-
       print('[v0] Mock data cleared');
     } catch (e) {
       print('[v0] Error clearing mock data: $e');

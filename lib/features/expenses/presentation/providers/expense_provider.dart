@@ -1,14 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voicespend/core/di/injection.dart';
+import 'package:voicespend/data/repositories/expense_repository_impl.dart';
 import '../../../../domain/entities/expense_entity.dart';
 import '../../../../domain/repositories/expense_repository.dart';
 import '../../../../domain/usecases/add_expense_usecase.dart';
 import '../../../../domain/usecases/delete_expense_usecase.dart';
 import '../../../../domain/usecases/get_all_expenses_usecase.dart';
 import '../../../../domain/usecases/search_expenses_usecase.dart';
+// import '../../../data/repositories/expense_repository_impl.dart';
 
 final expenseRepositoryProvider = Provider<ExpenseRepository>((ref) {
-  return getIt<ExpenseRepository>();
+  return ExpenseRepositoryImpl();
 });
 
 final allExpensesProvider = FutureProvider<List<ExpenseEntity>>((ref) async {

@@ -1,8 +1,6 @@
 import 'package:local_auth/local_auth.dart';
-import 'package:injectable/injectable.dart';
 import '../utils/app_logger.dart';
 
-@injectable
 class BiometricService {
   final LocalAuthentication _localAuth = LocalAuthentication();
 

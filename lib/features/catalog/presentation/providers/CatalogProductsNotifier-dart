@@ -1,0 +1,71 @@
+// Define your notifier to manage AsyncValue state
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:voicespend/domain/entities/product_entity.dart';
+
+class CatalogProductsNotifier extends AsyncNotifier<List<ProductEntity>> {
+  @override
+  Future<List<ProductEntity>> build(String categoryId) async {
+    // Load products for this category
+    return await fetchProducts(categoryId);
+  }
+
+  Future<List<ProductEntity>> fetchProducts(String categoryId) async {
+    // Your API call
+    return [];
+  }
+}
+
+// CORRECT provider
+final catalogProductsProvider = AsyncNotifierProvider.family<
+    CatalogProductsNotifier, List<ProductEntity>, String>(
+  () => CatalogProductsNotifier(),
+);
+
+// State class that holds AsyncValue
+class CatalogState {
+  final AsyncValue<List<ProductEntity>> products;
+  final String categoryId;
+
+  CatalogState({
+    this.products = const AsyncValue.loading(),
+    required this.categoryId,
+  });
+
+  CatalogState copyWith({
+    AsyncValue<List<ProductEntity>>? products,
+    String? categoryId,
+  }) {
+    return CatalogState(
+      products: products ?? this.products,
+      categoryId: categoryId ?? this.categoryId,
+    );
+  }
+}
+
+// Notifier that manages AsyncValue
+class CatalogProductsNotifier extends FamilyNotifier<CatalogState, String> {
+  @override
+  CatalogState build(String categoryId) {
+    loadProducts(categoryId);
+    return CatalogState(categoryId: categoryId);
+  }
+
+  Future<void> loadProducts(String categoryId) async {
+    state = state.copyWith(products: const AsyncValue.loading());
+
+    try {
+      final products = await fetchProducts(categoryId);
+      state = state.copyWith(products: AsyncValue.data(products));
+    } catch (error, stackTrace) {
+      state = state.copyWith(
+        products: AsyncValue.error(error, stackTrace),
+      );
+    }
+  }
+}
+
+// CORRECT provider (only 2 type parameters!)
+final catalogProductsProvider =
+    NotifierProvider.family<CatalogProductsNotifier, String>(
+        // Notifier, then parameter type
+        (ref, categoryId) => CatalogProductsNotifier()..build(categoryId));

@@ -68,6 +68,10 @@ dependencies:
   crypto: ^3.0.6
   encrypt: ^5.0.3
   hive_ce: ^2.19.3
+
+  # AI Integration
+  http: ^1.1.0
+  flutter_dotenv: ^5.1.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -83,6 +87,7 @@ flutter:
   generate: true
 
   assets:
+  - .env
   - assets/animations/
   - assets/images/
   - assets/icons/

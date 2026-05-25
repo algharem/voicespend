@@ -31,12 +31,15 @@ class SettingsPage extends ConsumerWidget {
             _buildThemeSelector(ref, theme),
             const SizedBox(height: AppSpacing.sectionGap),
             _buildSectionHeader('Language & Region'),
-            _buildLanguageSelector(context, ref, settings.language),
+            _buildLanguageSelector(context, ref, settings.language ?? 'ar'),
             const SizedBox(height: AppSpacing.itemGap),
-            _buildCurrencySelector(context, ref, settings.currency),
+            _buildCurrencySelector(context, ref, settings.currency ?? 'YER'),
             const SizedBox(height: AppSpacing.sectionGap),
             _buildSectionHeader('Notifications'),
             _buildNotificationToggles(ref, settings),
+            const SizedBox(height: AppSpacing.sectionGap),
+            _buildSectionHeader('Voice Parsing'),
+            _buildVoiceParsingOptions(ref, settings, context),
             const SizedBox(height: AppSpacing.sectionGap),
             _buildSectionHeader('Security'),
             _buildSecurityOptions(ref, settings),
@@ -100,7 +103,7 @@ class SettingsPage extends ConsumerWidget {
   }
 
   Widget _buildLanguageSelector(
-      BuildContext context, WidgetRef ref, String? currentLanguage) {
+      BuildContext context, WidgetRef ref, String currentLanguage) {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.language),
@@ -113,7 +116,7 @@ class SettingsPage extends ConsumerWidget {
   }
 
   Widget _buildCurrencySelector(
-      BuildContext context, WidgetRef ref, String? currentCurrency) {
+      BuildContext context, WidgetRef ref, String currentCurrency) {
     return Card(
       child: ListTile(
         leading: const Icon(Icons.currency_exchange),
@@ -122,6 +125,33 @@ class SettingsPage extends ConsumerWidget {
             '${AppConstants.currencyNames[currentCurrency]} ($currentCurrency)'),
         trailing: const Icon(Icons.arrow_forward_ios, size: 16),
         onTap: () => _showCurrencyDialog(context, ref, currentCurrency),
+      ),
+    );
+  }
+
+  Widget _buildVoiceParsingOptions(
+      WidgetRef ref, dynamic settings, BuildContext context) {
+    return Card(
+      child: Column(
+        children: [
+          SwitchListTile(
+            title: const Text('AI-Powered Parsing'),
+            subtitle: const Text(
+                'Use AI to enhance expense recognition (Groq Llama 3.1)'),
+            value: settings.enableAiParsing,
+            onChanged: (value) =>
+                ref.read(settingsProvider.notifier).updateAiParsing(value),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Text(
+              'When enabled, AI parsing will attempt to extract expense details. If AI fails, it automatically falls back to rule-based parsing. Always requires a valid Groq API key.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Colors.grey[600],
+                  ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -293,7 +323,7 @@ class SettingsPage extends ConsumerWidget {
   }
 
   void _showLanguageDialog(
-      BuildContext context, WidgetRef ref, String? current) {
+      BuildContext context, WidgetRef ref, String current) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -328,7 +358,7 @@ class SettingsPage extends ConsumerWidget {
   }
 
   void _showCurrencyDialog(
-      BuildContext context, WidgetRef ref, String? current) {
+      BuildContext context, WidgetRef ref, String current) {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(

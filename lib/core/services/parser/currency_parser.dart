@@ -18,7 +18,6 @@ class CurrencyParser {
     'riyals': 'SAR',
     'sar': 'SAR',
     'ر.س': 'SAR',
-    'ر.ي': 'YER',
     'ريال': 'SAR',
     'ريالات': 'SAR',
     'dirham': 'AED',
@@ -54,22 +53,20 @@ class CurrencyParser {
 
   static String detectFromLocale(String locale) {
     switch (locale.toLowerCase()) {
-      case 'ar_sa':
-        return 'YER';
+      case 'ar-SA':
+        return 'SAR';
       case 'ar_ae':
         return 'AED';
       case 'ar_eg':
         return 'EGP';
       case 'ar_ye':
         return 'YER';
-      case 'ar-sa':
-        return 'YER';
       case 'en_gb':
         return 'GBP';
       case 'en_eu':
         return 'EUR';
       default:
-        return 'YER';
+        return 'USD';
     }
   }
 }

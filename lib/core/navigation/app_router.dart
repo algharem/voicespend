@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:voicespend/features/catalog/presentation/pages/catalog_detail_screen.dart';
+import 'package:voicespend/features/catalog/presentation/pages/catalog_list_screen.dart';
 import '../../features/dashboard/presentation/pages/dashboard_page.dart';
 import '../../features/voice_input/presentation/pages/voice_input_page.dart';
 import '../../features/expenses/presentation/pages/expense_list_page.dart';
@@ -37,10 +39,17 @@ final GoRouter appRouter = GoRouter(
             path: '/analytics',
             builder: (context, state) => const AnalyticsPage()),
         GoRoute(
-            path: '/settings',
-            builder: (context, state) => const SettingsPage()),
+            path: '/catalogs',
+            builder: (context, state) => const CatalogListScreen()),
+        GoRoute(
+            path: '/catalogs/:id',
+            builder: (context, state) =>
+                CatalogDetailScreen(catalogId: state.pathParameters['id']!)),
         GoRoute(
             path: '/family', builder: (context, state) => const FamilyPage()),
+        GoRoute(
+            path: '/settings',
+            builder: (context, state) => const SettingsPage()),
       ],
     ),
     GoRoute(

@@ -140,17 +140,16 @@ class ExpenseParser {
       'باكت',
       'دبة',
       'علبة',
-      'بن', // coffee
-      'سكر', // sugar
-      'أرز', // rice
-      'شاي', // tea
-      'دقيق', // flour
-      'زيت', // oil
-      'ملح', // salt
-      'فلفل', // pepper
+      'بن',  // coffee
+      'سكر',  // sugar
+      'أرز',  // rice
+      'شاي',  // tea
+      'دقيق',  // flour
+      'زيت',  // oil
+      'ملح',  // salt
+      'فلفل',  // pepper
     ];
-    return arabicQuantityAndProductKeywords
-        .any((keyword) => text.contains(keyword));
+    return arabicQuantityAndProductKeywords.any((keyword) => text.contains(keyword));
   }
 
   static String? _extractDescription(String text, String? category) {

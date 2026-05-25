@@ -1,20 +1,21 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voicespend/core/di/injection.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/parser/expense_parser.dart';
 import '../../../../core/services/voice_service.dart';
 import '../../../../core/services/product_parser.dart';
+import '../../../../core/services/ai/hybrid_expense_parser.dart';
 import '../../../../core/utils/app_logger.dart';
+import '../../../../data/repositories/product_repository_impl.dart';
 
 final voiceServiceProvider = Provider<VoiceService>((ref) {
-  final service = getIt<VoiceService>();
+  final service = VoiceService();
   ref.onDispose(() => service.dispose());
   return service;
 });
 
 final productParserProvider = Provider<ProductParser>((ref) {
-  return getIt<ProductParser>();
+  return ProductParser(productRepo: ProductRepositoryImpl());
 });
 
 final voiceStateProvider = StreamProvider<VoiceProcessingState>((ref) {
@@ -45,13 +46,15 @@ class ParsedExpenseNotifier extends StateNotifier<AsyncValue<ParsedExpense?>> {
     state = const AsyncValue.loading();
     try {
       AppLogger.d('[v0] Starting expense parsing for: $transcript');
-      
+
       // First, do regular parsing
       var parsed = ExpenseParser.parse(transcript);
-      AppLogger.d('[v0] Regular parse result - Amount: ${parsed.amount}, Category: ${parsed.category}');
+      AppLogger.d(
+          '[v0] Regular parse result - Amount: ${parsed.amount}, Category: ${parsed.category}');
 
       // Check if transcript contains product keywords
-      final hasProductKeywords = ExpenseParser.containsProductKeywords(transcript);
+      final hasProductKeywords =
+          ExpenseParser.containsProductKeywords(transcript);
       AppLogger.d('[v0] Has product keywords: $hasProductKeywords');
 
       // Try product parsing if keywords are detected
@@ -60,14 +63,15 @@ class ParsedExpenseNotifier extends StateNotifier<AsyncValue<ParsedExpense?>> {
         try {
           final productResult = await productParser.parseProduct(transcript);
           AppLogger.d('[v0] Product parse result: $productResult');
-          
+
           if (productResult.success) {
             final updatedAmount = productResult.totalPrice;
             final updatedCategory = productResult.category;
             final updatedDescription = productResult.productName;
-            
-            AppLogger.d('[v0] Product parsing succeeded: amount=$updatedAmount, category=$updatedCategory, product=$updatedDescription');
-            
+
+            AppLogger.d(
+                '[v0] Product parsing succeeded: amount=$updatedAmount, category=$updatedCategory, product=$updatedDescription');
+
             if (updatedAmount != null && updatedAmount > 0) {
               parsed = parsed.copyWith(
                 amount: updatedAmount,
@@ -85,7 +89,8 @@ class ParsedExpenseNotifier extends StateNotifier<AsyncValue<ParsedExpense?>> {
         }
       }
 
-      AppLogger.d('[v0] Final parsed result - Amount: ${parsed.amount}, Category: ${parsed.category}, Description: ${parsed.description}');
+      AppLogger.d(
+          '[v0] Final parsed result - Amount: ${parsed.amount}, Category: ${parsed.category}, Description: ${parsed.description}');
       state = AsyncValue.data(parsed);
     } catch (e, stack) {
       AppLogger.e('[v0] Failed to parse expense', e, stack);
@@ -95,5 +100,12 @@ class ParsedExpenseNotifier extends StateNotifier<AsyncValue<ParsedExpense?>> {
 
   void clear() {
     state = const AsyncValue.data(null);
+  }
+
+  /// Update parsed expense from hybrid parser result (AI or rule-based)
+  void updateFromHybridResult(HybridParserResult result) {
+    state = AsyncValue.data(result.expense);
+    AppLogger.d(
+        '[v0] Updated ParsedExpense from ${result.source}: ${result.expense}');
   }
 }

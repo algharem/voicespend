@@ -1,5 +1,4 @@
 import 'package:hive/hive.dart';
-import 'package:injectable/injectable.dart';
 import '../../core/errors/failures.dart';
 import '../../core/utils/app_logger.dart';
 import '../../domain/entities/expense_entity.dart';
@@ -7,7 +6,6 @@ import '../../domain/repositories/expense_repository.dart';
 import '../local/hive_boxes.dart';
 import '../models/expense_model.dart';
 
-@Injectable(as: ExpenseRepository)
 class ExpenseRepositoryImpl implements ExpenseRepository {
   final Box<ExpenseModel> _expenseBox;
 

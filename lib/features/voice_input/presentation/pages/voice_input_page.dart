@@ -1,24 +1,22 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart'; // ✅ Required for context.pop()
+import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
-import 'package:voicespend/core/di/injection.dart';
-import 'package:voicespend/core/utils/app_logger.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/services/parser/expense_parser.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/currency_utils.dart';
 import '../../../../core/utils/date_utils.dart';
+import '../../../../data/repositories/expense_repository_impl.dart';
 import '../../../../domain/entities/expense_entity.dart';
-import '../../../../domain/repositories/expense_repository.dart';
 import '../../../../shared/widgets/app_card.dart';
 import '../../../../shared/providers/locale_provider.dart';
 import '../providers/voice_provider.dart';
+import '../providers/ai_providers.dart';
 import '../widgets/animated_mic_button.dart';
 import '../widgets/voice_waveform.dart';
+import '../../../../core/utils/app_logger.dart';
 
 class VoiceInputPage extends ConsumerStatefulWidget {
   const VoiceInputPage({super.key});
@@ -38,30 +36,39 @@ class _VoiceInputPageState extends ConsumerState<VoiceInputPage> {
     final locale = ref.watch(localeProvider);
     final theme = Theme.of(context);
 
-    // ✅ Handle final transcript updates with deferred parsing
+    // Handle final transcript updates and trigger AI/hybrid parsing
     ref.listen(finalTranscriptProvider, (previous, next) {
       next.whenData((transcript) {
         if (transcript.isNotEmpty) {
           setState(() => _currentTranscript = transcript);
-          AppLogger.d('[v0] Parsing final transcript: $transcript');
-          // ✅ Defer parsing to next frame to avoid build-cycle conflicts
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
-            final productParser = ref.read(productParserProvider);
-            ref
-                .read(parsedExpenseProvider.notifier)
-                .parse(transcript, productParser);
-          });
+          AppLogger.d('[v0] Triggering hybrid parser for: $transcript');
+          // Use hybrid parser (AI with fallback)
+          ref.read(hybridParsingProvider.notifier).parse(transcript);
         }
       });
     });
 
-    // ✅ When parsing completes, defer voice state update
+    // Map hybrid parsing result to parsedExpenseProvider
+    ref.listen(hybridParsingProvider, (previous, next) {
+      next.whenData((hybridResult) {
+        if (hybridResult != null && hybridResult.isSuccessful) {
+          AppLogger.d(
+              '[v0] Hybrid parsing result - source: ${hybridResult.source}, confidence: ${hybridResult.confidence}');
+          ref
+              .read(parsedExpenseProvider.notifier)
+              .updateFromHybridResult(hybridResult);
+        } else if (hybridResult != null) {
+          AppLogger.w('[v0] Hybrid parsing error: ${hybridResult.error}');
+        }
+      });
+    });
+
+    // When parsing completes, transition voice state to parsed
     ref.listen(parsedExpenseProvider, (previous, next) {
       next.whenData((expense) {
         if (expense != null) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) return;
+          // Defer state update to after build
+          Future(() {
             final service = ref.read(voiceServiceProvider);
             service.updateState(VoiceProcessingState.parsed);
           });
@@ -74,48 +81,52 @@ class _VoiceInputPageState extends ConsumerState<VoiceInputPage> {
         title: const Text('Voice Input'),
         leading: IconButton(
             icon: const Icon(Icons.close),
-            // ✅ Use go_router's context.pop()
             onPressed: () {
               if (context.canPop()) {
                 context.pop(); // ✅ Safe: has previous route
               } else {
                 context.go('/dashboard'); // ✅ Fallback: navigate to home/root
               }
-            }),
+            }
+            // onPressed: () {
+            //   AppLogger.d('[v0] Close button pressed');
+            //   GoRouter.of(context)..maybePop();
+            // },
+            ),
         actions: [
           IconButton(
             icon: const Icon(Icons.info_outline),
             onPressed: () async {
               final service = ref.read(voiceServiceProvider);
               final locales = await service.getAvailableLocales();
-              if (!mounted) return;
-              showDialog(
-                context: context,
-                builder: (context) => AlertDialog(
-                  title: const Text('Available Speech Locales'),
-                  content: SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: locales
-                          .map((locale) => Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 4),
-                                child:
-                                    Text('${locale.name} (${locale.localeId})'),
-                              ))
-                          .toList(),
+              if (mounted) {
+                showDialog(
+                  context: context,
+                  builder: (context) => AlertDialog(
+                    title: const Text('Available Speech Locales'),
+                    content: SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: locales
+                            .map((locale) => Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 4),
+                                  child: Text(
+                                      '${locale.name} (${locale.localeId})'),
+                                ))
+                            .toList(),
+                      ),
                     ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('OK'),
+                      ),
+                    ],
                   ),
-                  actions: [
-                    TextButton(
-                      // ✅ Use go_router's context.pop()
-                      onPressed: () => context.pop(),
-                      child: const Text('OK'),
-                    ),
-                  ],
-                ),
-              );
+                );
+              }
             },
           ),
           PopupMenuButton<String>(
@@ -168,7 +179,9 @@ class _VoiceInputPageState extends ConsumerState<VoiceInputPage> {
                     voiceState.when(
                       data: (state) {
                         if (state == VoiceProcessingState.listening) {
-                          return const VoiceWaveform(isActive: true);
+                          return const VoiceWaveform(
+                            isActive: true,
+                          ); // by algharem
                         }
                         return const SizedBox.shrink();
                       },
@@ -314,22 +327,24 @@ class _VoiceInputPageState extends ConsumerState<VoiceInputPage> {
       ref.read(parsedExpenseProvider.notifier).clear();
 
       // Map Flutter locale to speech_to_text locale ID
-      var localeId = locale.languageCode == 'ar' ? 'ar_SA' : 'en_US';
+      var localeId = locale.languageCode == 'ar' ? 'ar-SA' : 'en_US';
 
       // Check if Arabic is supported, fallback to English if not
       if (locale.languageCode == 'ar') {
         final isArabicSupported = await service.isArabicSupported();
-        if (!isArabicSupported) {
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content:
-                  Text('Arabic not supported on this device. Using English.'),
-              duration: Duration(seconds: 2),
-            ),
-          );
-          localeId = 'en_US';
-        }
+        // if (!isArabicSupported) {
+        //   // Show snackbar warning
+        //   if (mounted) {
+        //     ScaffoldMessenger.of(context).showSnackBar(
+        //       const SnackBar(
+        //         content:
+        //             Text('Arabic not supported on this device. Using English.'),
+        //         duration: Duration(seconds: 2),
+        //       ),
+        //     );
+        //   }
+        //   localeId = 'en_US';
+        // }
       }
 
       await service.startListening(
@@ -344,7 +359,7 @@ class _VoiceInputPageState extends ConsumerState<VoiceInputPage> {
   void _showEditDialog(ParsedExpense parsed) {
     double? editAmount = parsed.amount;
     String? editCategory = parsed.category;
-    String? editCurrency = parsed.currency ?? 'USD';
+    String? editCurrency = parsed.currency ?? 'YER';
     String? editDescription = parsed.description;
 
     final amountController =
@@ -397,8 +412,7 @@ class _VoiceInputPageState extends ConsumerState<VoiceInputPage> {
               currencyController.dispose();
               categoryController.dispose();
               descriptionController.dispose();
-              // ✅ Use go_router's context.pop()
-              context.pop();
+              Navigator.pop(context);
             },
             child: const Text('Cancel'),
           ),
@@ -416,10 +430,7 @@ class _VoiceInputPageState extends ConsumerState<VoiceInputPage> {
               currencyController.dispose();
               categoryController.dispose();
               descriptionController.dispose();
-              // ✅ Use go_router's context.pop() with deferred execution
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (context.mounted) context.pop();
-              });
+              Navigator.pop(context);
             },
             child: const Text('Update'),
           ),
@@ -446,13 +457,10 @@ class _VoiceInputPageState extends ConsumerState<VoiceInputPage> {
         isSynced: false,
       );
 
-      AppLogger.i('Saving expense: ${expense.id}');
-      final repository = getIt<ExpenseRepository>();
+      final repository = ExpenseRepositoryImpl();
       await repository.addExpense(expense);
 
       ref.read(parsedExpenseProvider.notifier).clear();
-
-      // ✅ Defer UI updates to next frame to avoid _debugLocked
       if (!mounted) return;
 
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -461,28 +469,20 @@ class _VoiceInputPageState extends ConsumerState<VoiceInputPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Expense saved successfully!')),
         );
-        // ✅ Use go_router's context.pop() - safe & synchronized
-        // context.pop();
-        // if (context.canPop()) {
-        //   context.pop();
-        // } else {
-        //   context.go('/dashboard'); // Fallback to home if no history
-        // }
-        // OR: Navigate to specific route after save:
-        // context.go('/'); // or '/dashboard', '/expenses', etc.
       });
-    } catch (e, stack) {
-      AppLogger.e('Error saving expense');
-
-      if (!mounted) return;
-
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error saving expense: $e')),
-          );
-        }
-      });
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error saving expense: $e')),
+        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Error saving expense: $e')),
+            );
+          }
+        });
+      }
     }
   }
 
@@ -500,11 +500,5 @@ class _VoiceInputPageState extends ConsumerState<VoiceInputPage> {
       'Family': 'family',
     };
     return categoryMap[categoryName ?? ''] ?? 'other';
-  }
-
-  @override
-  void dispose() {
-    // Clean up any controllers if needed
-    super.dispose();
   }
 }

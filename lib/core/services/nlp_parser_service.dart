@@ -98,7 +98,6 @@ class NLPParserService {
     'riyals': 'SAR',
     'sar': 'SAR',
     'ر.س': 'SAR',
-    'ر.ي': 'YER',
     'ريال': 'SAR',
     'dirham': 'AED',
     'dirhams': 'AED',

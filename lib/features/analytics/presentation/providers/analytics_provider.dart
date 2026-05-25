@@ -1,13 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voicespend/core/di/injection.dart';
 import '../../../../core/utils/app_logger.dart';
 import '../../../../core/utils/date_utils.dart';
 import '../../../../domain/entities/expense_entity.dart';
-import '../../../../domain/repositories/category_repository.dart';
+import '../../../../data/repositories/category_repository_impl.dart';
 import '../../../expenses/presentation/providers/expense_provider.dart';
 
-final categoryRepositoryProvider = Provider<CategoryRepository>((ref) {
-  return getIt<CategoryRepository>();
+final categoryRepositoryProvider = Provider<CategoryRepositoryImpl>((ref) {
+  return CategoryRepositoryImpl();
 });
 
 final analyticsProvider = FutureProvider<AnalyticsData>((ref) async {

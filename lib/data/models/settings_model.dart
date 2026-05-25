@@ -25,15 +25,18 @@ class SettingsModel extends HiveObject {
   bool? pinEnabled;
 
   @HiveField(9)
-  double? monthlyBudget;
+  bool? enableAiParsing;
 
   @HiveField(10)
-  String? voiceLocale;
+  double? monthlyBudget;
 
   @HiveField(11)
-  bool? appLockEnabled;
+  String? voiceLocale;
 
   @HiveField(12)
+  bool? appLockEnabled;
+
+  @HiveField(13)
   int? voiceSensitivity;
 
   SettingsModel({
@@ -46,7 +49,7 @@ class SettingsModel extends HiveObject {
     this.weeklyReportEnabled = true,
     this.biometricEnabled = false,
     this.pinEnabled = false,
-    this.monthlyBudget = 0.0,
+    this.enableAiParsing = false,
     this.voiceLocale = 'ar',
     this.appLockEnabled = false,
     this.voiceSensitivity = 5,

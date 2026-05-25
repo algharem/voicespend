@@ -5,8 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:voicespend/features/settings/presentation/providers/settings_provider.dart';
 import '../../../../domain/entities/expense_entity.dart';
 import '../../../../core/theme/app_colors.dart';
-// import '../../../../features/dashboard/presentation/providers/dashboard_provider.dart';
-// import '../../../../core/utils/currency_utils.dart';
+import '../../../../features/dashboard/presentation/providers/dashboard_provider.dart';
+import '../../../../core/utils/currency_utils.dart';
 
 class ExpenseListItem extends ConsumerWidget {
   final ExpenseEntity expense;
@@ -95,7 +95,7 @@ class ExpenseListItem extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '-\$${expense.amount.toStringAsFixed(2)}',
+                    '-${CurrencyUtils.getSymbol(currency)}${expense.amount.toStringAsFixed(2)}',
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,

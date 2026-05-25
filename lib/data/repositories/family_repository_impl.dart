@@ -1,5 +1,4 @@
 import 'package:hive/hive.dart';
-import 'package:injectable/injectable.dart';
 import '../../core/errors/failures.dart';
 import '../../core/utils/app_logger.dart';
 import '../../domain/entities/family_member_entity.dart';
@@ -7,7 +6,6 @@ import '../../domain/repositories/family_repository.dart';
 import '../local/hive_boxes.dart';
 import '../models/family_member_model.dart';
 
-@Injectable(as: FamilyRepository)
 class FamilyRepositoryImpl implements FamilyRepository {
   final Box<FamilyMemberModel> _familyBox;
 

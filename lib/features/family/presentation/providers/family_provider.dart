@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voicespend/core/di/injection.dart';
+import 'package:voicespend/data/repositories/family_repository_impl.dart';
 import '../../../../domain/entities/family_member_entity.dart';
 import '../../../../domain/repositories/family_repository.dart';
+// import '../../../data/repositories/family_repository_impl.dart';
 
 final familyRepositoryProvider = Provider<FamilyRepository>((ref) {
-  return getIt<FamilyRepository>();
+  return FamilyRepositoryImpl();
 });
 
 final familyMembersProvider =

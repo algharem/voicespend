@@ -56,7 +56,7 @@
 //     for (final locale in locales) {
 //       print('${locale.localeId}: ${locale.name}');
 //     }
-//     // Look for any Arabic locale like: ar_SA, ar_EG, ar_AE, etc.
+//     // Look for any Arabic locale like: ar-SA, ar_EG, ar_AE, etc.
 //   }
 
 //   Future<bool> isArabicSupported2() async {

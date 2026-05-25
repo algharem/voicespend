@@ -28,6 +28,7 @@ class SettingsNotifier extends AsyncNotifier<SettingsEntity> {
         weeklyReportEnabled: model.weeklyReportEnabled,
         pinEnabled: model.pinEnabled,
         biometricEnabled: model.biometricEnabled,
+        enableAiParsing: model.enableAiParsing ?? false,
       );
     } catch (e) {
       return const SettingsEntity();
@@ -48,9 +49,7 @@ class SettingsNotifier extends AsyncNotifier<SettingsEntity> {
         weeklyReportEnabled: newSettings.weeklyReportEnabled,
         pinEnabled: newSettings.pinEnabled,
         biometricEnabled: newSettings.biometricEnabled,
-        voiceLocale: '',
-        appLockEnabled: false,
-        voiceSensitivity: 0,
+        enableAiParsing: newSettings.enableAiParsing,
       );
       await box.put('user_settings', model);
       state = AsyncValue.data(newSettings);
@@ -111,6 +110,12 @@ class SettingsNotifier extends AsyncNotifier<SettingsEntity> {
     final current = state.value;
     if (current == null) return;
     await updateSettings(current.copyWith(biometricEnabled: enabled));
+  }
+
+  Future<void> updateAiParsing(bool enabled) async {
+    final current = state.value;
+    if (current == null) return;
+    await updateSettings(current.copyWith(enableAiParsing: enabled));
   }
 
   Future<void> reset() async {

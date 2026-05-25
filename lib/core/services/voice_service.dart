@@ -1,12 +1,10 @@
 import 'dart:async';
 import 'package:speech_to_text/speech_to_text.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:injectable/injectable.dart';
 import '../constants/app_constants.dart';
 import '../errors/failures.dart';
 import '../utils/app_logger.dart';
 
-@injectable
 class VoiceService {
   final SpeechToText _speech = SpeechToText();
   VoiceProcessingState _state = VoiceProcessingState.idle;
@@ -79,7 +77,7 @@ class VoiceService {
           _setState(VoiceProcessingState.processing);
         }
       },
-      localeId: 'ar-SA', //localeId,
+      localeId: 'ar-SA',
       listenFor: listenFor,
       pauseFor: pauseFor,
       partialResults: true,

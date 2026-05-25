@@ -34,8 +34,6 @@ class CategoryParser {
         return entry.value;
       }
     }
-// final words = text.split(RegExp(r'\s+'));
-// return keywords.any(words.contains);
 
     final words = lowerText.split(RegExp(r'\s+'));
     for (final word in words) {

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voicespend/core/di/injection.dart';
+import 'package:local_auth/local_auth.dart';
 import '../services/biometric_service.dart';
 
-final biometricServiceProvider = Provider((ref) => getIt<BiometricService>());
+final biometricServiceProvider = Provider((ref) => BiometricService());
 
 final biometricAvailableProvider = FutureProvider((ref) async {
   final service = ref.watch(biometricServiceProvider);

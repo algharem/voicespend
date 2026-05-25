@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voicespend/core/di/injection.dart';
 import 'package:voicespend/core/services/product_parser.dart';
 import 'package:voicespend/core/utils/app_logger.dart';
-import 'package:voicespend/domain/repositories/product_repository.dart';
+import 'package:voicespend/data/repositories/product_repository_impl.dart';
 
-final productRepositoryProvider = Provider<ProductRepository>((ref) {
-  return getIt<ProductRepository>();
+final productRepositoryProvider = Provider<ProductRepositoryImpl>((ref) {
+  return ProductRepositoryImpl();
 });
 
 final productParserProvider = Provider<ProductParser>((ref) {
-  return getIt<ProductParser>();
+  final repo = ref.watch(productRepositoryProvider);
+  return ProductParser(productRepo: repo);
 });
 
 final allProductsProvider = FutureProvider<List>((ref) async {

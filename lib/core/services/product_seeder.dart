@@ -1,15 +1,24 @@
-import 'package:voicespend/core/di/injection.dart';
 import '../../domain/entities/product_entity.dart';
-import '../../domain/repositories/product_repository.dart';
+import '../../data/repositories/product_repository_impl.dart';
 import '../utils/app_logger.dart';
 
 class ProductSeeder {
-  static ProductRepository? _productRepo;
+  static ProductRepositoryImpl? _productRepo;
 
-  static Future<ProductRepository> _ensureRepo() async {
+  static ProductRepositoryImpl _getRepo() {
+    try {
+      AppLogger.d('[v0] ProductSeeder._getRepo - creating repository instance');
+      return ProductRepositoryImpl();
+    } catch (e) {
+      AppLogger.e('[v0] Failed to initialize product repository', e, StackTrace.current);
+      rethrow;
+    }
+  }
+
+  static Future<ProductRepositoryImpl> _ensureRepo() async {
     if (_productRepo == null) {
       AppLogger.d('[v0] ProductSeeder._ensureRepo - initializing repository');
-      _productRepo = getIt<ProductRepository>();
+      _productRepo = _getRepo();
     }
     return _productRepo!;
   }
@@ -20,10 +29,10 @@ class ProductSeeder {
       id: 'bn_khawlani',
       nameAr: 'بن خولاني',
       nameEn: 'Yemeni Coffee',
-      basePrice: 8000, // 8000 YER per kilogram
+      basePrice: 8000,  // 8000 YER per kilogram
       baseQuantity: 1,
       baseUnit: 'كيلو',
-      aliases: ['قهوة', 'صافي', 'بن'],
+      aliases: ['قهوة', 'خولاني', 'بن'],
       category: 'مشروبات',
     ),
     ProductEntity(
@@ -120,25 +129,18 @@ class ProductSeeder {
 
   /// Seeds product catalog if not already seeded
   static Future<void> seedProductsIfNeeded() async {
-    print(
-        '===========================seedProductsIfNeeded====================');
-
     try {
       AppLogger.d('[v0] ProductSeeder.seedProductsIfNeeded starting...');
       final repo = await _ensureRepo();
       final existing = await repo.getAllProducts();
-      AppLogger.d(
-          '==================[v0] Found ${existing.length} existing products in catalog');
-
+      AppLogger.d('[v0] Found ${existing.length} existing products in catalog');
+      
       if (existing.isEmpty) {
-        AppLogger.d(
-            '[v0] Seeding Yemeni product catalog with ${_yemeniProducts.length} products...');
+        AppLogger.d('[v0] Seeding Yemeni product catalog with ${_yemeniProducts.length} products...');
         await repo.addProducts(_yemeniProducts);
         final seeded = await repo.getAllProducts();
-        AppLogger.d(
-            '[v0] Product catalog seeded successfully. Catalog now has ${seeded.length} products');
-        AppLogger.d(
-            '[v0] Products: ${seeded.map((p) => '${p.nameAr}(${p.basePrice} YER/${p.baseUnit})').join(", ")}');
+        AppLogger.d('[v0] Product catalog seeded successfully. Catalog now has ${seeded.length} products');
+        AppLogger.d('[v0] Products: ${seeded.map((p) => '${p.nameAr}(${p.basePrice} YER/${p.baseUnit})').join(", ")}');
       } else {
         AppLogger.d('[v0] Catalog already seeded');
       }

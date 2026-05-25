@@ -26,17 +26,17 @@ class SettingsModelAdapter extends TypeAdapter<SettingsModel> {
       weeklyReportEnabled: fields[6] as bool?,
       biometricEnabled: fields[7] as bool?,
       pinEnabled: fields[8] as bool?,
-      monthlyBudget: fields[9] as double?,
-      voiceLocale: fields[10] as String?,
-      appLockEnabled: fields[11] as bool?,
-      voiceSensitivity: fields[12] as int?,
-    );
+      enableAiParsing: fields[9] as bool?,
+      voiceLocale: fields[11] as String?,
+      appLockEnabled: fields[12] as bool?,
+      voiceSensitivity: fields[13] as int?,
+    )..monthlyBudget = fields[10] as double?;
   }
 
   @override
   void write(BinaryWriter writer, SettingsModel obj) {
     writer
-      ..writeByte(13)
+      ..writeByte(14)
       ..writeByte(0)
       ..write(obj.language)
       ..writeByte(1)
@@ -56,12 +56,14 @@ class SettingsModelAdapter extends TypeAdapter<SettingsModel> {
       ..writeByte(8)
       ..write(obj.pinEnabled)
       ..writeByte(9)
-      ..write(obj.monthlyBudget)
+      ..write(obj.enableAiParsing)
       ..writeByte(10)
-      ..write(obj.voiceLocale)
+      ..write(obj.monthlyBudget)
       ..writeByte(11)
-      ..write(obj.appLockEnabled)
+      ..write(obj.voiceLocale)
       ..writeByte(12)
+      ..write(obj.appLockEnabled)
+      ..writeByte(13)
       ..write(obj.voiceSensitivity);
   }
 

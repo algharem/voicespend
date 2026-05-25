@@ -136,6 +136,7 @@ class DashboardPage extends ConsumerWidget {
     if (location.contains('/family')) return 3;
     if (location.contains('/settings')) return 4;
     if (location.contains('/expenses')) return 1;
+    if (location.contains('/catalogs')) return 5;
     return 0;
   }
 
@@ -155,6 +156,9 @@ class DashboardPage extends ConsumerWidget {
         break;
       case 4:
         context.go('/settings');
+        break;
+      case 5:
+        context.go('/catalogs');
         break;
     }
   }

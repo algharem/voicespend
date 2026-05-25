@@ -1,5 +1,4 @@
 import 'package:hive/hive.dart';
-import 'package:injectable/injectable.dart';
 import '../../core/constants/category_constants.dart';
 import '../../core/errors/failures.dart';
 import '../../core/utils/app_logger.dart';
@@ -8,7 +7,6 @@ import '../../domain/repositories/category_repository.dart';
 import '../local/hive_boxes.dart';
 import '../models/category_model.dart';
 
-@Injectable(as: CategoryRepository)
 class CategoryRepositoryImpl implements CategoryRepository {
   final Box<CategoryModel> _categoryBox;
 

@@ -42,6 +42,10 @@ class MainNavigationScreen extends StatelessWidget {
               label: 'Analytics',
             ),
             BottomNavigationBarItem(
+              icon: Icon(Icons.inventory),
+              label: 'Catalogs',
+            ),
+            BottomNavigationBarItem(
               icon: Icon(Icons.people),
               label: 'Family',
             ),
@@ -65,8 +69,10 @@ class MainNavigationScreen extends StatelessWidget {
     if (location == '/' || location == '/dashboard') return 0;
     if (location.startsWith('/expenses')) return 1;
     if (location.startsWith('/analytics')) return 2;
-    if (location.startsWith('/family')) return 3;
-    if (location.startsWith('/settings')) return 4;
+    if (location.startsWith('/catalogs')) return 3;
+    if (location.startsWith('/family')) return 4;
+    if (location.startsWith('/settings')) return 5;
+
     return 0;
   }
 
@@ -82,9 +88,12 @@ class MainNavigationScreen extends StatelessWidget {
         context.go('/analytics');
         break;
       case 3:
-        context.go('/family');
+        context.go('/catalogs');
         break;
       case 4:
+        context.go('/family');
+        break;
+      case 5:
         context.go('/settings');
         break;
     }

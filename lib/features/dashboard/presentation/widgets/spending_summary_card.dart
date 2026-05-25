@@ -29,7 +29,7 @@ class SpendingSummaryCard extends StatelessWidget {
           Icon(icon, color: color, size: 24),
           const SizedBox(height: 8),
           Text(
-            CurrencyUtils.formatCompact(amount, 'YER'),
+            CurrencyUtils.formatCompact(amount, 'USD'),
             style: AppTypography.titleLarge.copyWith(
               color: color,
               fontWeight: FontWeight.bold,

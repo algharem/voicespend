@@ -25,13 +25,14 @@ class ProductModelAdapter extends TypeAdapter<ProductModel> {
       baseUnit: fields[5] as String,
       aliases: (fields[6] as List).cast<String>(),
       category: fields[7] as String,
+      catalogId: fields[8] as String?,
     );
   }
 
   @override
   void write(BinaryWriter writer, ProductModel obj) {
     writer
-      ..writeByte(8)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -47,7 +48,9 @@ class ProductModelAdapter extends TypeAdapter<ProductModel> {
       ..writeByte(6)
       ..write(obj.aliases)
       ..writeByte(7)
-      ..write(obj.category);
+      ..write(obj.category)
+      ..writeByte(8)
+      ..write(obj.catalogId);
   }
 
   @override

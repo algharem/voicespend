@@ -1,16 +1,17 @@
-import 'package:injectable/injectable.dart';
+// import '../domain/entities/product_entity.dart';
+// import '../data/repositories/product_repository_impl.dart';
 import 'package:voicespend/core/utils/app_logger.dart';
+import 'package:voicespend/data/repositories/product_repository_impl.dart';
+import 'package:voicespend/domain/entities/product_entity.dart';
 
-import '../../domain/entities/product_entity.dart';
-import '../../domain/repositories/product_repository.dart';
 import 'parser/quantity_parser.dart';
 import 'parser/unit_converter.dart';
 import 'parser/fuzzy_matcher.dart';
 import 'parser/product_parse_result.dart';
+// import 'app_logger.dart';
 
-@injectable
 class ProductParser {
-  final ProductRepository productRepo;
+  final ProductRepositoryImpl productRepo;
 
   ProductParser({required this.productRepo});
 

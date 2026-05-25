@@ -1,11 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:voicespend/core/di/injection.dart';
 import '../../../../domain/entities/expense_entity.dart';
-import '../../../../domain/repositories/expense_repository.dart';
+import '../../../../data/repositories/expense_repository_impl.dart';
 
 final dashboardProvider =
     StateNotifierProvider<DashboardNotifier, AsyncValue<DashboardData>>((ref) {
-  return DashboardNotifier(getIt<ExpenseRepository>());
+  return DashboardNotifier(ExpenseRepositoryImpl());
 });
 
 class DashboardData {
@@ -25,9 +24,9 @@ class DashboardData {
 }
 
 class DashboardNotifier extends StateNotifier<AsyncValue<DashboardData>> {
-  final ExpenseRepository _repository;
+  final ExpenseRepositoryImpl _repository;
 
-  DashboardNotifier(ExpenseRepository repository) : _repository = repository, super(const AsyncValue.loading()) {
+  DashboardNotifier(this._repository) : super(const AsyncValue.loading()) {
     loadDashboardData();
   }
 

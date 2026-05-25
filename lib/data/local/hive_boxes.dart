@@ -9,4 +9,6 @@ class HiveBoxes {
   static const String voiceLogs = 'voice_logs';
   static const String budgets = 'budgets';
   static const String wallets = 'wallets';
+  static const String catalogs = 'catalogs';
+  static const String products = 'products';
 }

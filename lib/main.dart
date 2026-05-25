@@ -3,7 +3,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 import 'package:hive_flutter/adapters.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:voicespend/core/constants/category_constants.dart';
+import 'package:voicespend/data/models/catalog_model.dart';
 import 'core/di/injection.dart';
 import 'core/theme/app_theme.dart';
 import 'core/services/notification_service.dart';
@@ -24,33 +26,36 @@ import 'core/services/product_seeder.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // try {
-  // Initialize DI
-  await configureDependencies();
+  // Load environment variables
+  await dotenv.load(fileName: '.env');
 
-  // Initialize Hive
-  await Hive.initFlutter();
-  _registerAdapters();
-  await _openBoxes();
-
-  // Initialize services
-  await getIt<NotificationService>().initialize();
-  await _initializeDefaults();
-
-  // Seed mock data on first launch
-  await MockDataService.seedMockDataIfNeeded();
-
-  // Seed product catalog
-  AppLogger.d('[v0] Starting product seeder...');
   try {
-    await ProductSeeder.seedProductsIfNeeded();
-    AppLogger.d('[v0] Product seeder completed successfully');
+    // Initialize DI
+    await configureDependencies();
+
+    // Initialize Hive
+    await Hive.initFlutter();
+    _registerAdapters();
+    await _openBoxes();
+
+    // Initialize services
+    await getIt<NotificationService>().initialize();
+    await _initializeDefaults();
+
+    // Seed mock data on first launch
+    await MockDataService.seedMockDataIfNeeded();
+
+    // Seed product catalog
+    AppLogger.d('[v0] Starting product seeder...');
+    try {
+      await ProductSeeder.seedProductsIfNeeded();
+      AppLogger.d('[v0] Product seeder completed successfully');
+    } catch (e, stack) {
+      AppLogger.e('[v0] Product seeder failed', e, stack);
+    }
   } catch (e, stack) {
-    AppLogger.e('[v0] Product seeder failed', e, stack);
+    AppLogger.e('[v0] Error during app initialization', e, stack);
   }
-  // } catch (e, stack) {
-  //   AppLogger.e('[v0] Error during app initialization', e, stack);
-  // }
 
   runApp(const ProviderScope(child: VoiceSpendApp()));
 }
@@ -69,7 +74,9 @@ Future<void> _openBoxes() async {
   await Hive.openBox<CategoryModel>(HiveBoxes.categories);
   await Hive.openBox<FamilyMemberModel>(HiveBoxes.familyMembers);
   await Hive.openBox<SettingsModel>(HiveBoxes.settings);
-  await Hive.openBox<ProductModel>('products');
+  // await Hive.openBox<ProductModel>('products');
+  await Hive.openBox<ProductModel>(HiveBoxes.products);
+  await Hive.openBox<CatalogModel>(HiveBoxes.catalogs);
   await Hive.openBox(HiveBoxes.syncQueue);
 }
 

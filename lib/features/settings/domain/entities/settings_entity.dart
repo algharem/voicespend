@@ -14,6 +14,7 @@ class SettingsEntity with _$SettingsEntity {
     @Default(true) bool? weeklyReportEnabled,
     @Default(false) bool? biometricEnabled,
     @Default(false) bool? pinEnabled,
+    @Default(false) bool enableAiParsing,
   }) = _SettingsEntity;
 // @freezed
 // class SettingsEntity with _$SettingsEntity {

@@ -25,6 +25,7 @@ mixin _$SettingsEntity {
   bool? get weeklyReportEnabled => throw _privateConstructorUsedError;
   bool? get biometricEnabled => throw _privateConstructorUsedError;
   bool? get pinEnabled => throw _privateConstructorUsedError;
+  bool get enableAiParsing => throw _privateConstructorUsedError;
 
   /// Create a copy of SettingsEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -48,7 +49,8 @@ abstract class $SettingsEntityCopyWith<$Res> {
       bool? budgetAlertsEnabled,
       bool? weeklyReportEnabled,
       bool? biometricEnabled,
-      bool? pinEnabled});
+      bool? pinEnabled,
+      bool enableAiParsing});
 }
 
 /// @nodoc
@@ -75,6 +77,7 @@ class _$SettingsEntityCopyWithImpl<$Res, $Val extends SettingsEntity>
     Object? weeklyReportEnabled = freezed,
     Object? biometricEnabled = freezed,
     Object? pinEnabled = freezed,
+    Object? enableAiParsing = null,
   }) {
     return _then(_value.copyWith(
       language: freezed == language
@@ -113,6 +116,10 @@ class _$SettingsEntityCopyWithImpl<$Res, $Val extends SettingsEntity>
           ? _value.pinEnabled
           : pinEnabled // ignore: cast_nullable_to_non_nullable
               as bool?,
+      enableAiParsing: null == enableAiParsing
+          ? _value.enableAiParsing
+          : enableAiParsing // ignore: cast_nullable_to_non_nullable
+              as bool,
     ) as $Val);
   }
 }
@@ -134,7 +141,8 @@ abstract class _$$SettingsEntityImplCopyWith<$Res>
       bool? budgetAlertsEnabled,
       bool? weeklyReportEnabled,
       bool? biometricEnabled,
-      bool? pinEnabled});
+      bool? pinEnabled,
+      bool enableAiParsing});
 }
 
 /// @nodoc
@@ -159,6 +167,7 @@ class __$$SettingsEntityImplCopyWithImpl<$Res>
     Object? weeklyReportEnabled = freezed,
     Object? biometricEnabled = freezed,
     Object? pinEnabled = freezed,
+    Object? enableAiParsing = null,
   }) {
     return _then(_$SettingsEntityImpl(
       language: freezed == language
@@ -197,6 +206,10 @@ class __$$SettingsEntityImplCopyWithImpl<$Res>
           ? _value.pinEnabled
           : pinEnabled // ignore: cast_nullable_to_non_nullable
               as bool?,
+      enableAiParsing: null == enableAiParsing
+          ? _value.enableAiParsing
+          : enableAiParsing // ignore: cast_nullable_to_non_nullable
+              as bool,
     ));
   }
 }
@@ -213,7 +226,8 @@ class _$SettingsEntityImpl implements _SettingsEntity {
       this.budgetAlertsEnabled = true,
       this.weeklyReportEnabled = true,
       this.biometricEnabled = false,
-      this.pinEnabled = false});
+      this.pinEnabled = false,
+      this.enableAiParsing = false});
 
   @override
   @JsonKey()
@@ -242,10 +256,13 @@ class _$SettingsEntityImpl implements _SettingsEntity {
   @override
   @JsonKey()
   final bool? pinEnabled;
+  @override
+  @JsonKey()
+  final bool enableAiParsing;
 
   @override
   String toString() {
-    return 'SettingsEntity(language: $language, currency: $currency, themeMode: $themeMode, notificationsEnabled: $notificationsEnabled, dailyReminderEnabled: $dailyReminderEnabled, budgetAlertsEnabled: $budgetAlertsEnabled, weeklyReportEnabled: $weeklyReportEnabled, biometricEnabled: $biometricEnabled, pinEnabled: $pinEnabled)';
+    return 'SettingsEntity(language: $language, currency: $currency, themeMode: $themeMode, notificationsEnabled: $notificationsEnabled, dailyReminderEnabled: $dailyReminderEnabled, budgetAlertsEnabled: $budgetAlertsEnabled, weeklyReportEnabled: $weeklyReportEnabled, biometricEnabled: $biometricEnabled, pinEnabled: $pinEnabled, enableAiParsing: $enableAiParsing)';
   }
 
   @override
@@ -270,7 +287,9 @@ class _$SettingsEntityImpl implements _SettingsEntity {
             (identical(other.biometricEnabled, biometricEnabled) ||
                 other.biometricEnabled == biometricEnabled) &&
             (identical(other.pinEnabled, pinEnabled) ||
-                other.pinEnabled == pinEnabled));
+                other.pinEnabled == pinEnabled) &&
+            (identical(other.enableAiParsing, enableAiParsing) ||
+                other.enableAiParsing == enableAiParsing));
   }
 
   @override
@@ -284,7 +303,8 @@ class _$SettingsEntityImpl implements _SettingsEntity {
       budgetAlertsEnabled,
       weeklyReportEnabled,
       biometricEnabled,
-      pinEnabled);
+      pinEnabled,
+      enableAiParsing);
 
   /// Create a copy of SettingsEntity
   /// with the given fields replaced by the non-null parameter values.
@@ -306,7 +326,8 @@ abstract class _SettingsEntity implements SettingsEntity {
       final bool? budgetAlertsEnabled,
       final bool? weeklyReportEnabled,
       final bool? biometricEnabled,
-      final bool? pinEnabled}) = _$SettingsEntityImpl;
+      final bool? pinEnabled,
+      final bool enableAiParsing}) = _$SettingsEntityImpl;
 
   @override
   String? get language;
@@ -326,6 +347,8 @@ abstract class _SettingsEntity implements SettingsEntity {
   bool? get biometricEnabled;
   @override
   bool? get pinEnabled;
+  @override
+  bool get enableAiParsing;
 
   /// Create a copy of SettingsEntity
   /// with the given fields replaced by the non-null parameter values.

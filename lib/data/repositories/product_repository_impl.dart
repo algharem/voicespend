@@ -1,15 +1,18 @@
 import 'package:hive/hive.dart';
-import 'package:injectable/injectable.dart';
 import 'package:voicespend/core/errors/failures.dart';
 import '../../domain/entities/product_entity.dart';
+import '../../domain/entities/catalog_entity.dart';
 import '../../domain/repositories/product_repository.dart';
 import '../models/product_model.dart';
+import '../models/catalog_model.dart';
+import '../local/hive_boxes.dart';
 import '../../core/utils/app_logger.dart';
 
-@Injectable(as: ProductRepository)
 class ProductRepositoryImpl implements ProductRepository {
   late final Box<ProductModel> _productBox;
+  late final Box<CatalogModel> _catalogBox;
   bool _isInitialized = false;
+  bool _catalogBoxInitialized = false;
 
   ProductRepositoryImpl() {
     _initBox();
@@ -36,14 +39,14 @@ class ProductRepositoryImpl implements ProductRepository {
   Future<void> _ensureBoxOpen() async {
     if (!_isInitialized) {
       try {
-        if (Hive.isBoxOpen('products')) {
-          _productBox = Hive.box<ProductModel>('products');
+        if (Hive.isBoxOpen(HiveBoxes.products)) {
+          _productBox = Hive.box<ProductModel>(HiveBoxes.products);
           _isInitialized = true;
           AppLogger.d('[v0] Box already open, using existing box');
         } else {
           // Try to open the box if it's not already open
           AppLogger.d('[v0] Box not open, attempting to open...');
-          _productBox = await Hive.openBox<ProductModel>('products');
+          _productBox = await Hive.openBox<ProductModel>(HiveBoxes.products);
           _isInitialized = true;
           AppLogger.d('[v0] Successfully opened products box');
         }
@@ -51,6 +54,27 @@ class ProductRepositoryImpl implements ProductRepository {
         AppLogger.e('[v0] Failed to ensure products box is open', e,
             StackTrace.current);
         throw DatabaseFailure('Products box not initialized',
+            stackTrace: StackTrace.current);
+      }
+    }
+  }
+
+  Future<void> _ensureCatalogBoxOpen() async {
+    if (!_catalogBoxInitialized) {
+      try {
+        if (Hive.isBoxOpen(HiveBoxes.catalogs)) {
+          _catalogBox = Hive.box<CatalogModel>(HiveBoxes.catalogs);
+          _catalogBoxInitialized = true;
+        } else {
+          _catalogBox = await Hive.openBox<CatalogModel>(HiveBoxes.catalogs);
+          _catalogBoxInitialized = true;
+        }
+      } catch (e) {
+        AppLogger.e(
+            '===========_ensureCatalogBoxOpen=============[v0] Failed to ensure catalog box is open',
+            e,
+            StackTrace.current);
+        throw DatabaseFailure('Catalog box not initialized',
             stackTrace: StackTrace.current);
       }
     }
@@ -158,6 +182,131 @@ class ProductRepositoryImpl implements ProductRepository {
     } catch (e, stack) {
       AppLogger.e('Failed to clear products', e, stack);
       throw DatabaseFailure('Failed to clear products', stackTrace: stack);
+    }
+  }
+
+  // ============= Catalog Methods =============
+
+  Future<List<CatalogEntity>> getAllCatalogs() async {
+    try {
+      await _ensureCatalogBoxOpen();
+      return _catalogBox.values.map((m) => m.toEntity()).toList();
+    } catch (e, stack) {
+      AppLogger.e('[v0] Failed to get catalogs', e, stack);
+      throw DatabaseFailure('Failed to load catalogs', stackTrace: stack);
+    }
+  }
+
+  Future<CatalogEntity?> getCatalogById(String id) async {
+    try {
+      await _ensureCatalogBoxOpen();
+      final catalog = _catalogBox.get(id);
+      return catalog?.toEntity();
+    } catch (e, stack) {
+      AppLogger.e('[v0] Failed to get catalog by id', e, stack);
+      return null;
+    }
+  }
+
+  Future<void> createCatalog(CatalogEntity catalog) async {
+    try {
+      await _ensureCatalogBoxOpen();
+      final model = CatalogModel.fromEntity(catalog);
+      await _catalogBox.put(catalog.id, model);
+      AppLogger.d(
+          '============repository---createCatalog=============[v0] Catalog created: ${catalog.name}');
+    } catch (e, stack) {
+      AppLogger.e(
+          '============repository---createCatalog=============[v0] Failed to create catalog',
+          e,
+          stack);
+      throw DatabaseFailure('Failed to create catalog', stackTrace: stack);
+    }
+  }
+
+  Future<void> updateCatalog(CatalogEntity catalog) async {
+    try {
+      await _ensureCatalogBoxOpen();
+      final model = CatalogModel.fromEntity(catalog);
+      await _catalogBox.put(catalog.id, model);
+      AppLogger.d('[v0] Catalog updated: ${catalog.name}');
+    } catch (e, stack) {
+      AppLogger.e('[v0] Failed to update catalog', e, stack);
+      throw DatabaseFailure('Failed to update catalog', stackTrace: stack);
+    }
+  }
+
+  Future<void> deleteCatalog(String catalogId) async {
+    try {
+      await _ensureCatalogBoxOpen();
+      await _ensureBoxOpen();
+
+      // Delete catalog
+      await _catalogBox.delete(catalogId);
+
+      // Delete all products in this catalog
+      final productsToDelete = <String>[];
+      for (final product in _productBox.values) {
+        if (product.catalogId == catalogId) {
+          productsToDelete.add(product.id);
+        }
+      }
+      for (final id in productsToDelete) {
+        await _productBox.delete(id);
+      }
+
+      AppLogger.d('[v0] Catalog and products deleted: $catalogId');
+    } catch (e, stack) {
+      AppLogger.e('[v0] Failed to delete catalog', e, stack);
+      throw DatabaseFailure('Failed to delete catalog', stackTrace: stack);
+    }
+  }
+
+  Future<List<ProductEntity>> getProductsByCatalog(String catalogId) async {
+    try {
+      await _ensureBoxOpen();
+      return _productBox.values
+          .where((p) => p.catalogId == catalogId)
+          .map((m) => m.toEntity())
+          .toList();
+    } catch (e, stack) {
+      AppLogger.e('[v0] Failed to get products by catalog', e, stack);
+      throw DatabaseFailure('Failed to load catalog products',
+          stackTrace: stack);
+    }
+  }
+
+  Future<void> addProductToCatalog(
+      ProductEntity product, String catalogId) async {
+    try {
+      await _ensureBoxOpen();
+      final model = ProductModel(
+        id: product.id,
+        nameAr: product.nameAr,
+        nameEn: product.nameEn,
+        basePrice: product.basePrice,
+        baseQuantity: product.baseQuantity,
+        baseUnit: product.baseUnit,
+        aliases: product.aliases,
+        category: product.category,
+        catalogId: catalogId,
+      );
+      await _productBox.put(product.id, model);
+      AppLogger.d('[v0] Product added to catalog: ${product.nameAr}');
+    } catch (e, stack) {
+      AppLogger.e('[v0] Failed to add product to catalog', e, stack);
+      throw DatabaseFailure('Failed to add product', stackTrace: stack);
+    }
+  }
+
+  Future<void> deleteProductFromCatalog(String productId) async {
+    try {
+      await _ensureBoxOpen();
+      await _productBox.delete(productId);
+      AppLogger.d('[v0] Product deleted from catalog: $productId');
+    } catch (e, stack) {
+      AppLogger.e('[v0] Failed to delete product', e, stack);
+      throw DatabaseFailure('Failed to delete product', stackTrace: stack);
     }
   }
 }

@@ -1,6 +1,5 @@
 import 'package:hive/hive.dart';
 
-// part 'product_model.g.dart';
 part 'product_model.g.dart';
 
 @HiveType(typeId: 8)
@@ -29,6 +28,9 @@ class ProductModel {
   @HiveField(7)
   final String category;
 
+  @HiveField(8)
+  final String? catalogId;
+
   ProductModel({
     required this.id,
     required this.nameAr,
@@ -38,6 +40,7 @@ class ProductModel {
     required this.baseUnit,
     required this.aliases,
     required this.category,
+    this.catalogId,
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
@@ -50,6 +53,7 @@ class ProductModel {
       baseUnit: json['baseUnit'] as String,
       aliases: List<String>.from(json['aliases'] as List),
       category: json['category'] as String? ?? 'أخرى',
+      catalogId: json['catalogId'] as String?,
     );
   }
 
@@ -63,6 +67,7 @@ class ProductModel {
       'baseUnit': baseUnit,
       'aliases': aliases,
       'category': category,
+      'catalogId': catalogId,
     };
   }
 }
